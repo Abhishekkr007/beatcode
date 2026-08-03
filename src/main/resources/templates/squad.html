@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Squad — CodeStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a class="brand" th:href="@{/}">CodeStreak</a>
+  </div>
+
+  <div class="nav-row">
+    <a class="nav-pill" th:href="@{/}">Dashboard</a>
+    <a class="nav-pill active" th:href="@{/squad}">Squad</a>
+    <a class="nav-pill" th:href="@{/arena}">Arena</a>
+    <a class="nav-pill" th:href="@{/contests}">Contests</a>
+    <a class="nav-pill" th:href="@{/share}">Share</a>
+  </div>
+
+  <div class="squad-card">
+    <div class="squad-title" th:text="'🎯 ' + ${view.name}">Squad</div>
+    <div class="squad-sub" th:text="${view.goalDescription} + ' · ' + ${#lists.size(view.leaderboard)} + ' members'">goal</div>
+    <div class="squad-progress">
+      <div class="squad-bar"><div class="squad-fill" th:style="'width:' + ${view.percent} + '%;'"></div></div>
+      <div class="squad-count" th:text="${view.progressCount} + '/' + ${view.targetCount}">0/30</div>
+    </div>
+  </div>
+
+  <div class="section-title">Leaderboard <span class="see-all">this week</span></div>
+
+  <div th:each="entry : ${view.leaderboard}" class="lb-row" th:classappend="${entry.you} ? 'me' : ''">
+    <div class="rank"
+         th:classappend="${entry.rank == 1} ? 'gold' : (${entry.rank == 2} ? 'silver' : (${entry.rank == 3} ? 'bronze' : ''))"
+         th:text="${entry.rank == 1} ? '🥇' : (${entry.rank == 2} ? '🥈' : (${entry.rank == 3} ? '🥉' : ${entry.rank}))">1</div>
+    <div class="lb-avatar">🧑‍💻</div>
+    <div class="lb-info">
+      <div class="lb-name">
+        <span th:text="${entry.username}">username</span>
+        <span th:if="${entry.you}" class="you-tag">YOU</span>
+      </div>
+      <div class="lb-meta" th:text="${entry.currentStreak} + ' day streak'">0 day streak</div>
+    </div>
+    <div class="lb-score" th:text="${entry.totalSolved}">0</div>
+  </div>
+
+  <div class="footer-link">
+    <a th:href="@{/setup}">Edit handles &amp; daily goal</a>
+  </div>
+
+</div>
+</body>
+</html>

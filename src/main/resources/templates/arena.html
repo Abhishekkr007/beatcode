@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena — CodeStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a class="brand" th:href="@{/}">CodeStreak</a>
+  </div>
+
+  <div class="nav-row">
+    <a class="nav-pill" th:href="@{/}">Dashboard</a>
+    <a class="nav-pill" th:href="@{/squad}">Squad</a>
+    <a class="nav-pill active" th:href="@{/arena}">Arena</a>
+    <a class="nav-pill" th:href="@{/contests}">Contests</a>
+    <a class="nav-pill" th:href="@{/share}">Share</a>
+  </div>
+
+  <div class="card arena-hero">
+    <div class="mascot-glow">
+      <svg class="mascot-lg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="owlBodyLg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c6ff2e"/>
+            <stop offset="100%" stop-color="#35e6e0"/>
+          </linearGradient>
+        </defs>
+        <path d="M28 22 L20 6 L38 18 Z" fill="url(#owlBodyLg)"/>
+        <path d="M72 22 L80 6 L62 18 Z" fill="url(#owlBodyLg)"/>
+        <ellipse cx="50" cy="58" rx="34" ry="32" fill="url(#owlBodyLg)"/>
+        <ellipse cx="50" cy="66" rx="18" ry="16" fill="#0b0b12" opacity="0.15"/>
+        <circle cx="36" cy="52" r="15" fill="#16151f" stroke="#ff3d81" stroke-width="3"/>
+        <circle cx="64" cy="52" r="15" fill="#16151f" stroke="#ff3d81" stroke-width="3"/>
+        <line x1="51" y1="50" x2="49" y2="50" stroke="#ff3d81" stroke-width="3"/>
+        <circle cx="36" cy="52" r="6" fill="#f5f4f8"/>
+        <circle cx="64" cy="52" r="6" fill="#f5f4f8"/>
+        <circle cx="37" cy="53" r="3" fill="#0b0b12"/>
+        <circle cx="65" cy="53" r="3" fill="#0b0b12"/>
+        <path d="M46 66 L54 66 L50 74 Z" fill="#ffd23d"/>
+        <ellipse cx="38" cy="92" rx="7" ry="4" fill="#ffd23d"/>
+        <ellipse cx="62" cy="92" rx="7" ry="4" fill="#ffd23d"/>
+      </svg>
+    </div>
+    <div class="arena-hero-text">
+      <div class="arena-hero-title">Ollie's Arena</div>
+      <div class="arena-hero-sub">1v1 a squadmate on a shared set of problems — fastest correct solve wins rating. Pick your topics, pick your rounds.</div>
+      <div class="arena-hero-badge">🚧 preview — matches aren't live yet</div>
+    </div>
+  </div>
+
+  <div class="section-title">Battles</div>
+
+  <div th:each="b : ${battles}" class="battle-row">
+    <div class="battle-row-top">
+      <div class="battle-players">
+        <div class="battle-avatar">🧑‍💻</div>
+        <span class="battle-vs">VS</span>
+        <div class="battle-avatar" th:text="${b.opponentAvatar}">🦊</div>
+        <div>
+          <div class="battle-opponent" th:text="${b.opponentUsername}">opponent</div>
+          <div class="battle-rounds" th:text="'Best of ' + ${b.rounds}">Best of 3</div>
+        </div>
+      </div>
+      <span class="status-pill"
+            th:classappend="${b.status == 'LIVE'} ? 'live' : (${b.status == 'OPEN'} ? 'open' : 'finished')">
+        <span class="dot"></span>
+        <span th:text="${b.status}">OPEN</span>
+      </span>
+    </div>
+    <div class="battle-topics">
+      <span th:each="t : ${b.topics}" class="battle-topic-chip" th:text="${t}">TOPIC</span>
+    </div>
+    <div class="battle-bottom">
+      <div class="battle-stake"><span class="label">Stake</span><span th:text="${b.ratingStake} + ' XP'">40 XP</span></div>
+      <button type="button" class="btn-test" disabled>
+        <span th:text="${b.status == 'FINISHED'} ? 'View recap' : 'Watch'">Watch</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="arena-note">
+    Battles above are a preview of the format, not live matches yet — no
+    matchmaking or judge running behind them. Full build-out is next on the
+    roadmap.
+  </div>
+
+</div>
+</body>
+</html>

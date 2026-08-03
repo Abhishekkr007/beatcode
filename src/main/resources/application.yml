@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: coding-goal-tracker
+  # MySQL instead of H2 - needs an actual MySQL server running locally (see
+  # README "Setting up MySQL"). createDatabaseIfNotExist=true means you don't
+  # have to manually CREATE DATABASE first, as long as DB_USERNAME has
+  # server-level CREATE privileges (true by default for root).
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:codetracker}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    # Defaulting to the actual local Docker password here (not blank like the
+    # other secrets in this file) - IntelliJ's env var field wasn't reliably
+    # taking effect, and this is a throwaway local Docker container password,
+    # not a real credential, so hardcoding a default is a reasonable
+    # tradeoff to stop fighting the run-configuration UI. DB_PASSWORD env var
+    # still overrides this if you ever do get it working, or use a different
+    # MySQL password later.
+    password: ${DB_PASSWORD:codestreak123}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+  thymeleaf:
+    cache: false
+  # Daily reminder email. Values come from env vars so real credentials never
+  # get committed - see README "Setting up email reminders" for how to get an
+  # app password. Left blank, EmailNotificationService just logs and skips.
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+        transport:
+          protocol: smtp
+
+server:
+  # Render assigns a dynamic port via the PORT env var and expects the app to
+  # listen on it - hardcoding 8080 would fail to bind on Render. Defaults to
+  # 8080 locally where PORT isn't set, so this is safe either way.
+  port: ${PORT:8080}
+
+app:
+  timezone: Asia/Kolkata
+  default-daily-goal: 3
+  # Set a real username once you're tracking multiple users; single-user mode for now.
+  demo-username: saumya
+  # Web push - see README "Setting up web push" for how to generate your own
+  # pair (takes 10 seconds via `npx web-push generate-vapid-keys`). Blank
+  # until set, WebPushService just logs and skips - safe either way.
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+  # Contest reminders via clist.by - see README "Setting up contest reminders"
+  # for the free signup. Blank until set, /contests just shows a setup prompt
+  # and ContestReminderScheduler no-ops.
+  clist:
+    username: ${CLIST_USERNAME:}
+    api-key: ${CLIST_API_KEY:}

@@ -1,0 +1,21 @@
+# Activated on Render via the SPRING_PROFILES_ACTIVE=render env var (set that
+# in the Render dashboard under your web service's Environment tab). Only
+# overrides what needs to differ from application.yml for a Postgres-backed
+# deployment - everything else (mail, VAPID, clist, demo-username, etc.)
+# still comes from the base application.yml and its own env vars, set the
+# same way in the same Environment tab.
+#
+# Render gives you these connection details on your Postgres instance's own
+# page ("Connect" tab / Internal Database URL). Map them into these env vars
+# rather than pasting the values directly here:
+#   DB_HOST     -> the Hostname field
+#   DB_PORT     -> usually 5432
+#   DB_NAME     -> the Database field
+#   DB_USERNAME -> the Username field
+#   DB_PASSWORD -> the Password field
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}

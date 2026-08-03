@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.codetracker'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    // Web Push sending - handles VAPID JWT signing + payload encryption.
+    // NOTE: artifactId is "web-push" (hyphenated) even though the Java package
+    // is "nl.martijndwars.webpush" (no hyphen) - easy to typo, ask me how I know.
+    implementation 'nl.martijndwars:web-push:5.1.2'
+    // web-push marks its Bouncy Castle dependency <optional>true</optional> in
+    // its own POM, which means Gradle (correctly) does NOT pull it in
+    // transitively - has to be declared here explicitly or WebPushService
+    // fails to compile with "package org.bouncycastle... does not exist".
+    implementation 'org.bouncycastle:bcprov-jdk15on:1.70'
+    // Same story again: web-push marks httpasyncclient as <scope>runtime</scope>
+    // in its own POM, so its httpcore classes (org.apache.http.HttpResponse -
+    // the actual return type of PushService.send()) land on the runtime
+    // classpath but not the compile classpath. Declaring it directly here
+    // promotes it to compile scope so WebPushService.java can type-check.
+    implementation 'org.apache.httpcomponents:httpasyncclient:4.1.5'
+    // And a third one: web-push also marks jose4j as <scope>runtime</scope>.
+    // PushService.send() declares "throws JoseException", and the catch block
+    // needs that type resolvable at compile time - same fix, same reason.
+    implementation 'org.bitbucket.b_c:jose4j:0.7.9'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // MySQL for local dev (see application.yml) - version managed by Spring
+    // Boot's dependency-management plugin above, no version number needed.
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    // Postgres for Render deployment (see application-render.yml) - Render's
+    // free database tier is Postgres-only, not MySQL. Both drivers can sit
+    // on the classpath at once with zero conflict; a Spring profile decides
+    // which one actually gets used at runtime, so local dev keeps using
+    // MySQL/Docker completely undisturbed.
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set up — CodeStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand">CodeStreak <span class="tag">BETA</span></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Let's set your daily goal</div>
+    <p class="intro-copy">
+      Connect your Codeforces and/or LeetCode handle, pick a daily goal, and
+      optionally tell us where to nudge you. CodeStreak tracks your streak,
+      level, and badges from there.
+    </p>
+
+    <form th:action="@{/setup}" th:object="${user}" method="post">
+      <div class="form-group">
+        <label for="codeforcesHandle">Codeforces handle</label>
+        <input type="text" id="codeforcesHandle" name="codeforcesHandle"
+               th:value="${user.codeforcesHandle}" placeholder="e.g. tourist">
+      </div>
+
+      <div class="form-group">
+        <label for="leetcodeHandle">LeetCode username</label>
+        <input type="text" id="leetcodeHandle" name="leetcodeHandle"
+               th:value="${user.leetcodeHandle}" placeholder="e.g. saumya_codes">
+      </div>
+
+      <div class="form-group">
+        <label for="dailyGoalCount">Daily problem goal</label>
+        <input type="number" id="dailyGoalCount" name="dailyGoalCount" min="1" max="30"
+               th:value="${user.dailyGoalCount != 0 ? user.dailyGoalCount : 3}">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email (for daily reminders)</label>
+        <input type="email" id="email" name="email"
+               th:value="${user.email}" placeholder="you@example.com">
+        <div class="hint">Leave blank to skip email reminders.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="discordWebhookUrl">Discord/Slack webhook URL (optional)</label>
+        <input type="text" id="discordWebhookUrl" name="discordWebhookUrl"
+               th:value="${user.discordWebhookUrl}" placeholder="https://discord.com/api/webhooks/...">
+        <div class="hint">Posts your daily nudge to a channel. See README for how to get this URL.</div>
+        <button type="button" id="testWebhookBtn" class="btn-test">Send test message</button>
+        <div id="testWebhookStatus" class="test-status"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save &amp; start tracking</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('testWebhookBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('testWebhookBtn');
+    const status = document.getElementById('testWebhookStatus');
+    const url = document.getElementById('discordWebhookUrl').value.trim();
+
+    if (!url) {
+      status.textContent = 'Paste a webhook URL above first.';
+      status.className = 'test-status error';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    status.textContent = '';
+    status.className = 'test-status';
+
+    try {
+      const res = await fetch('/webhook/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        status.textContent = '✅ Sent — check your channel.';
+        status.className = 'test-status ok';
+      } else {
+        status.textContent = '❌ ' + (data.message || 'Failed to send.');
+        status.className = 'test-status error';
+      }
+    } catch (err) {
+      status.textContent = '❌ ' + err.message;
+      status.className = 'test-status error';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send test message';
+    }
+  });
+</script>
+</body>
+</html>

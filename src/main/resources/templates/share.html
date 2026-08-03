@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share — CodeStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a class="brand" th:href="@{/}">CodeStreak</a>
+  </div>
+
+  <div class="nav-row">
+    <a class="nav-pill" th:href="@{/}">Dashboard</a>
+    <a class="nav-pill" th:href="@{/squad}">Squad</a>
+    <a class="nav-pill" th:href="@{/arena}">Arena</a>
+    <a class="nav-pill" th:href="@{/contests}">Contests</a>
+    <a class="nav-pill active" th:href="@{/share}">Share</a>
+  </div>
+
+  <div class="story-card">
+    <div class="story-brand"><span class="dot"></span> CODESTREAK</div>
+    <div class="story-center">
+      <div class="story-flame">🔥</div>
+      <div class="story-num" th:text="${view.currentStreak}">0</div>
+      <div class="story-sub">day streak</div>
+      <div class="story-stats">
+        <div class="story-stat"><div class="n" th:text="'Lvl ' + ${view.levelInfo.level()}">Lvl 1</div><div class="l">rank</div></div>
+        <div class="story-stat"><div class="n" th:text="${view.totalSolved}">0</div><div class="l">solved</div></div>
+        <div class="story-stat"><div class="n" th:text="'#' + ${rank}">#1</div><div class="l">squad rank</div></div>
+      </div>
+    </div>
+    <div class="story-footer">track yours at <b>codestreak.app</b></div>
+  </div>
+
+  <div class="screenshot-hint">📸 Screenshot this and post it — that's the whole feature (for now).</div>
+
+</div>
+</body>
+</html>

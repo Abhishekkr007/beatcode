@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contests — CodeStreak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <a class="brand" th:href="@{/}">CodeStreak</a>
+  </div>
+
+  <div class="nav-row">
+    <a class="nav-pill" th:href="@{/}">Dashboard</a>
+    <a class="nav-pill" th:href="@{/squad}">Squad</a>
+    <a class="nav-pill" th:href="@{/arena}">Arena</a>
+    <a class="nav-pill active" th:href="@{/contests}">Contests</a>
+    <a class="nav-pill" th:href="@{/share}">Share</a>
+  </div>
+
+  <div th:unless="${configured}" class="card">
+    <div class="section-title" style="margin-top:0;">Contest reminders aren't set up yet</div>
+    <p class="intro-copy" style="margin-bottom:0;">
+      This needs a free <a href="https://clist.by" target="_blank" style="color:var(--cyan);">clist.by</a>
+      account. Once you have a username + API key, set them as
+      <code>CLIST_USERNAME</code> / <code>CLIST_API_KEY</code> env vars and restart —
+      see the README for the exact steps.
+    </p>
+  </div>
+
+  <div th:if="${configured}">
+    <div th:if="${#lists.isEmpty(contests)}" class="card">
+      <div class="empty-state">No upcoming contests found on Codeforces, LeetCode, AtCoder, or CodeChef right now.</div>
+    </div>
+
+    <div th:each="c : ${contests}" class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div style="font-weight:700; font-size:14.5px;" th:text="${c.name}">Contest name</div>
+          <div class="problem-platform" style="margin-top:4px;" th:text="${c.resource}">codeforces.com</div>
+        </div>
+        <span class="topic-tag lime"
+              th:text="${#temporals.format(c.start, 'd MMM, h:mm a')}">start time</span>
+      </div>
+      <a th:href="${c.url}" target="_blank" class="btn btn-ghost" style="margin-top:14px; padding:10px;">Open contest page →</a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
